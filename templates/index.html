@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Expense Dashboard - FinTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h1>💰 FinTrack</h1>
+            <p>Expense Dashboard</p>
+        </div>
+        <nav class="nav">
+            <div class="nav-item active"><span class="nav-icon">📊</span><span>Dashboard</span></div>
+            <div class="nav-item"><span class="nav-icon">💳</span><span>Expenses</span></div>
+            <div class="nav-item"><span class="nav-icon">📈</span><span>Analytics</span></div>
+            <div class="nav-item"><span class="nav-icon">⚙</span><span>Settings</span></div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {% if category == 'success' %}alert-success{% else %}alert-error{% endif %}">
+                        <span>{% if category == 'success' %}✓{% else %}⚠{% endif %}</span>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="header">
+            <h2>Dashboard Overview</h2>
+            <div class="header-right">
+                <span class="date-display">{{ current_date }}</span>
+                <button class="btn btn-primary" onclick="document.getElementById('add-form').scrollIntoView({behavior: 'smooth'})">+ Add Expense</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">Total Balance</div>
+                        <div class="stat-value">₹{{ "%.2f"|format(total) }}</div>
+                        <div class="stat-change">All time expenses</div>
+                    </div>
+                    <div class="stat-icon" style="background: #ebf8ff; color: #2c5282;">💰</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">This Month</div>
+                        <div class="stat-value">₹{{ "%.2f"|format(month_total) }}</div>
+                        <div class="stat-change {% if month_change < 0 %}negative{% endif %}">{% if month_change >= 0 %}+{% endif %}{{ "%.1f"|format(month_change) }}% from last month</div>
+                    </div>
+                    <div class="stat-icon" style="background: #fef5e7; color: #d68910;">📅</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">This Week</div>
+                        <div class="stat-value">₹{{ "%.2f"|format(week_total) }}</div>
+                        <div class="stat-change">Last 7 days</div>
+                    </div>
+                    <div class="stat-icon" style="background: #f0fff4; color: #22543d;">📊</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">Total Entries</div>
+                        <div class="stat-value">{{ count }}</div>
+                        <div class="stat-change">{{ avg_per_day }} avg/day</div>
+                    </div>
+                    <div class="stat-icon" style="background: #faf5ff; color: #6b46c1;">📝</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Transactions</h3>
+                </div>
+
+                {% if expenses %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in expenses[:10] %}
+                            <tr>
+                                <td>{{ expense[1] }}</td>
+                                <td>
+                                    <span class="category-badge category-{{ expense[2]|lower|replace(' ', '-') }}">{{ expense[2] }}</span>
+                                </td>
+                                <td>{{ expense[3] }}</td>
+                                <td class="amount">₹{{ "%.2f"|format(expense[4]) }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('delete_expense', id=expense[0]) }}" style="display:inline;">
+                                        <button type="submit" class="delete-btn" onclick="return confirm('Delete this expense?')">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="no-data">
+                    <div class="no-data-icon">📭</div>
+                    <p>No expenses yet. Add your first expense!</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div>
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-header"><h3 class="card-title">Category Breakdown</h3></div>
+                    <div class="category-breakdown">
+                        {% for cat_name, cat_amount, cat_percent in category_data %}
+                        <div class="category-item">
+                            <div class="category-info">
+                                <div class="category-color" style="background: {% if cat_name == 'Food' %}#d68910{% elif cat_name == 'Transportation' %}#2c5282{% elif cat_name == 'Shopping' %}#6b46c1{% elif cat_name == 'Entertainment' %}#c53030{% elif cat_name == 'Bills' %}#22543d{% elif cat_name == 'Healthcare' %}#234e52{% elif cat_name == 'Education' %}#2d3748{% else %}#4a5568{% endif %};"></div>
+                                <div class="category-details">
+                                    <h4>{{ cat_name }}</h4>
+                                    <p>{{ "%.1f"|format(cat_percent) }}% of total</p>
+                                    <div class="progress-bar"><div class="progress-fill" style="width: {{ cat_percent }}%;"></div></div>
+                                </div>
+                            </div>
+                            <div class="category-amount">₹{{ "%.2f"|format(cat_amount) }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card" id="add-form">
+                    <div class="card-header"><h3 class="card-title">Add New Expense</h3></div>
+                    <form method="POST" action="{{ url_for('add_expense') }}">
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" name="date" required value="{{ today }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Food">🍔 Food</option>
+                                <option value="Transportation">🚗 Transportation</option>
+                                <option value="Shopping">🛍 Shopping</option>
+                                <option value="Entertainment">🎮 Entertainment</option>
+                                <option value="Bills">💡 Bills</option>
+                                <option value="Healthcare">⚕ Healthcare</option>
+                                <option value="Education">📚 Education</option>
+                                <option value="Other">📦 Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" name="description" required placeholder="e.g., Lunch at restaurant">
+                        </div>
+                        <div class="form-group">
+                            <label for="amount">Amount (₹)</label>
+                            <input type="number" id="amount" name="amount" step="0.01" required placeholder="0.00">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Add Expense</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

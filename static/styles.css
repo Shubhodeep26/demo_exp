@@ -1,0 +1,493 @@
+/* =========================================================
+   FinTrack — styles.css
+   (Refactored for readability only — no functional changes)
+   ========================================================= */
+
+/* -------------------------
+   Root variables & reset
+   ------------------------- */
+:root {
+  --accent: #4a90e2;
+  --danger: #e04a4a;
+  --muted: #666;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+}
+
+/* -------------------------
+   Base page styles
+   ------------------------- */
+body {
+  margin: 0;
+  background: #f5f7fa;
+  color: #2d3748;
+  line-height: 1.6;
+}
+
+/* -------------------------
+   Sidebar (left nav)
+   ------------------------- */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 260px;
+  height: 100vh;
+  background: #1a202c;
+  color: white;
+  padding: 30px 0;
+  z-index: 1000;
+}
+
+.logo {
+  padding: 0 30px 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.logo p {
+  font-size: 13px;
+  color: #a0aec0;
+  margin-top: 5px;
+}
+
+.nav {
+  padding: 30px 0;
+}
+
+.nav-item {
+  padding: 12px 30px;
+  color: #a0aec0;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+}
+
+.nav-icon {
+  margin-right: 12px;
+  font-size: 18px;
+}
+
+/* -------------------------
+   Main content area
+   ------------------------- */
+.main-content {
+  margin-left: 260px;
+  padding: 30px 40px;
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.header h2 {
+  font-size: 28px;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.header-right {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.date-display {
+  color: #718096;
+  font-size: 14px;
+}
+
+/* Buttons */
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: #4299e1;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #3182ce;
+}
+
+/* -------------------------
+   Stats / cards layout
+   ------------------------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+}
+
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #718096;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a202c;
+  margin-bottom: 8px;
+}
+
+.stat-change {
+  font-size: 13px;
+  color: #48bb78;
+}
+
+.stat-change.negative {
+  color: #f56565;
+}
+
+/* -------------------------
+   Content layout (main grid)
+   ------------------------- */
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+/* Card common */
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+/* -------------------------
+   Table styles (transactions)
+   ------------------------- */
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #718096;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #f7fafc;
+  font-size: 14px;
+}
+
+tr:hover {
+  background: #f7fafc;
+}
+
+/* Category badges */
+.category-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.category-food {
+  background: #fef5e7;
+  color: #d68910;
+}
+
+.category-transportation {
+  background: #ebf8ff;
+  color: #2c5282;
+}
+
+.category-shopping {
+  background: #faf5ff;
+  color: #6b46c1;
+}
+
+.category-entertainment {
+  background: #fff5f5;
+  color: #c53030;
+}
+
+.category-bills {
+  background: #f0fff4;
+  color: #22543d;
+}
+
+.category-healthcare {
+  background: #e6fffa;
+  color: #234e52;
+}
+
+.category-education {
+  background: #edf2f7;
+  color: #2d3748;
+}
+
+.category-other {
+  background: #f7fafc;
+  color: #4a5568;
+}
+
+/* Amount & delete button */
+.amount {
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.delete-btn {
+  background: transparent;
+  color: #e53e3e;
+  border: 1px solid #feb2b2;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.delete-btn:hover {
+  background: #fff5f5;
+}
+
+/* -------------------------
+   Forms
+   ------------------------- */
+.form-group {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4a5568;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #4299e1;
+  box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+}
+
+/* -------------------------
+   No-data / alerts
+   ------------------------- */
+.no-data {
+  text-align: center;
+  padding: 60px 20px;
+  color: #a0aec0;
+}
+
+.no-data-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.alert {
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.alert-success {
+  background: #f0fff4;
+  color: #22543d;
+  border: 1px solid #c6f6d5;
+}
+
+.alert-error {
+  background: #fff5f5;
+  color: #742a2a;
+  border: 1px solid #feb2b2;
+}
+
+/* -------------------------
+   Category breakdown (right column)
+   ------------------------- */
+.category-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.category-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.category-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.category-color {
+  width: 8px;
+  height: 40px;
+  border-radius: 4px;
+}
+
+.category-details h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a202c;
+  margin-bottom: 4px;
+}
+
+.category-details p {
+  font-size: 12px;
+  color: #718096;
+}
+
+.category-amount {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+/* Progress bar inside category breakdown */
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #f7fafc;
+  border-radius: 3px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4299e1, #3182ce);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+/* -------------------------
+   Responsive tweaks
+   ------------------------- */
+@media (max-width: 1200px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .main-content {
+    margin-left: 0;
+    padding: 20px;
+  }
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
